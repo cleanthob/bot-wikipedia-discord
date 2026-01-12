@@ -82,21 +82,19 @@ async def wiki(ctx, *, term):
 
 @bot.command()
 @commands.has_permissions(manage_messages=True)
-async def clear(ctx, amount: int):
+async def clear(ctx, amount: int = None):
+    if amount is None:
+        await ctx.send(
+            "❌ Please provide the number of messages to delete. Example: !clear 10"
+        )
+        return
     if amount <= 0:
         await ctx.send("❌ Please specify a number greater than 0.")
         return
+
     deleted = await ctx.channel.purge(limit=amount + 1)
     confirmation = await ctx.send(f"🧹 Deleted {len(deleted) - 1} messages.")
     await confirmation.delete(delay=3)
-
-
-@clear.error
-async def clear_error(ctx, error):
-    if isinstance(error, commands.MissingPermissions):
-        await ctx.send("❌ You don't have permission to use this command.")
-    elif isinstance(error, commands.BadArgument):
-        await ctx.send("❌ Please provide a valid number. Example: !clear 10")
 
 
 bot.run(DISCORD_TOKEN)
